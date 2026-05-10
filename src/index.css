@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-punk-purple: #9333EA;
+  --color-punk-pink: #EC4899;
+  --color-punk-violet: #7C3AED;
+  --color-punk-obsidian: #0A051A;
+  
+  --color-light-accent: #A855F7;
+  --color-dark-accent: #C084FC;
+}
+
+@layer base {
+  body {
+    @apply antialiased transition-colors duration-700 min-h-screen selection:bg-punk-purple selection:text-white bg-fixed;
+  }
+}
+
+@layer components {
+  .mesh-gradient {
+    background-size: 400% 400%;
+    animation: mesh-swirl 20s ease infinite;
+    transition: background-position 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Colorful Light Gradient: Violet, Pink, Soft Glow */
+  .theme-light {
+    background-color: #F8F7FF;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.1) 0px, transparent 50%), 
+      radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.1) 0px, transparent 50%), 
+      radial-gradient(at 0% 100%, rgba(168, 85, 247, 0.1) 0px, transparent 50%),
+      radial-gradient(at 50% 50%, rgba(124, 58, 237, 0.05) 0px, transparent 50%);
+  }
+  
+  /* Obsidian Spectrum Gradient: Deep Deep Purple-Black, Violet, Pink Pulse */
+  .theme-dark {
+    background-color: #05020D;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.15) 0px, transparent 50%), 
+      radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.1) 0px, transparent 50%), 
+      radial-gradient(at 100% 100%, rgba(15, 10, 31, 1) 0px, transparent 50%), 
+      radial-gradient(at 0% 100%, rgba(10, 5, 26, 0.8) 0px, transparent 50%),
+      radial-gradient(at 50% 50%, rgba(124, 58, 237, 0.08) 0px, transparent 50%);
+  }
+
+  .glass {
+    @apply backdrop-blur-2xl saturate-200 border transition-all duration-500;
+  }
+  
+  .theme-dark .glass {
+    @apply bg-punk-obsidian/40 border-white/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.4)];
+  }
+  
+  .theme-light .glass {
+    @apply bg-white/60 border-purple-200/50 shadow-[0_4px_24px_rgba(124,58,237,0.05)];
+  }
+
+  /* Gradient fills for components */
+  .grad-purple-pink {
+    background: linear-gradient(135deg, #7C3AED 0%, #EC4899 100%);
+  }
+
+  .grad-obsidian {
+    background: linear-gradient(135deg, #0A051A 0%, #170C3D 100%);
+  }
+
+  .grad-violet {
+    background: linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%);
+  }
+
+  .sticker-border {
+    @apply border border-black/5 shadow-sm;
+  }
+
+  .progress-purple {
+    background: linear-gradient(90deg, #7C3AED 0%, #A855F7 100%);
+  }
+
+  .progress-pink {
+    background: linear-gradient(90deg, #EC4899 0%, #FB7185 100%);
+  }
+
+  @keyframes mesh-swirl {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.2);
+  border-radius: 10px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+

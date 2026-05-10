@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A task item managed by a user",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["work", "school", "personal"] },
+        "priority": { "type": "string", "enum": ["chaos", "vibe", "chill"] },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "completed": { "type": "boolean" },
+        "isMercy": { "type": "boolean" },
+        "userId": { "type": "string" },
+        "subtasks": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "completed": { "type": "boolean" }
+            }
+          }
+        },
+        "focusSessions": { "type": "number" },
+        "totalFocusTime": { "type": "number" },
+        "recurring": { "type": "string", "enum": ["none", "daily", "weekly", "monthly"] },
+        "linkedEventId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "priority", "userId", "completed", "createdAt"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "A calendar event",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "category": { "type": "string", "enum": ["work", "school", "personal"] },
+        "notes": { "type": "string" },
+        "userId": { "type": "string" },
+        "reminder": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "minutesBefore": { "type": "number" },
+            "alarm": { "type": "boolean" }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "startTime", "endTime", "category", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User profile collection"
+    },
+    "tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Collection of tasks"
+    },
+    "events/{eventId}": {
+      "schema": "Event",
+      "description": "Collection of events"
+    }
+  }
+}

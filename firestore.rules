@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && 
+        incoming().uid == userId &&
+        incoming().createdAt == request.time;
+      allow update: if isOwner(userId) && 
+        incoming().uid == userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+    }
+
+    // Tasks collection
+    match /tasks/{taskId} {
+      function isValidTask(data) {
+        return data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+               data.description is string && data.description.size() <= 1000 &&
+               data.category in ['work', 'school', 'personal'] &&
+               data.priority in ['chaos', 'vibe', 'chill'] &&
+               data.completed is bool &&
+               (data.get('isMercy', false) is bool) &&
+               (data.get('subtasks', []) is list) &&
+               (data.get('focusSessions', 0) is number) &&
+               (data.get('totalFocusTime', 0) is number) &&
+               (data.get('recurring', 'none') in ['none', 'daily', 'weekly', 'monthly']) &&
+               (data.get('linkedEventId', '') is string) &&
+               data.userId == request.auth.uid;
+      }
+
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && 
+        isValidId(taskId) &&
+        isValidTask(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+        
+      allow update: if isSignedIn() && 
+        existing().userId == request.auth.uid &&
+        isValidTask(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          // Action: Toggle completion
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+          // Action: Mercy phase
+          incoming().diff(existing()).affectedKeys().hasOnly(['dueDate', 'isMercy', 'updatedAt']) ||
+          // Action: Subtask update
+          incoming().diff(existing()).affectedKeys().hasOnly(['subtasks', 'updatedAt']) ||
+          // Action: Focus session
+          incoming().diff(existing()).affectedKeys().hasOnly(['focusSessions', 'totalFocusTime', 'updatedAt']) ||
+          // Action: General update
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'category', 'priority', 'dueDate', 'recurring', 'linkedEventId', 'updatedAt'])
+        );
+        
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Events collection
+    match /events/{eventId} {
+      function isValidEvent(data) {
+        return data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+               data.startTime is timestamp &&
+               data.endTime is timestamp &&
+               data.category in ['work', 'school', 'personal'] &&
+               (data.get('notes', '') is string) &&
+               (data.get('reminder', null) == null || (
+                 data.reminder.enabled is bool &&
+                 data.reminder.minutesBefore is number &&
+                 data.reminder.alarm is bool
+               )) &&
+               data.userId == request.auth.uid;
+      }
+
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      
+      allow create: if isSignedIn() && 
+        isValidId(eventId) &&
+        isValidEvent(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+        
+      allow update: if isSignedIn() && 
+        existing().userId == request.auth.uid &&
+        isValidEvent(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}
